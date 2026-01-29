@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manvissaa | Premium Streaming</title>
+    <style>
+        :root {
+            --primary: #00a8e1;
+            --bg-body: #0f171e;
+            --bg-nav: #1a242f;
+            --text: #ffffff;
+            --transition: 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Top Navigation - Always Visible */
+        nav {
+            background-color: var(--bg-nav);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: fixed; /* Keep on top */
+            top: 0;
+            width: 90%;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .logo-section h1 {
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #8197a4;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        /* Main Content Padding for Fixed Nav */
+        .main-wrapper {
+            margin-top: 70px;
+        }
+
+        /* Featured Player */
+        .hero-section {
+            background: #000;
+            padding: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .video-container {
+            width: 90%;
+            max-width: 1000px;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Video Grid Section */
+        .content-area {
+            padding: 40px 5%;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+            font-size: 22px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .video-card {
+            background: #19222d;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+            outline: 2px solid var(--primary);
+        }
+
+        .video-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .video-info { padding: 15px; }
+        .video-info h4 { margin: 0; font-size: 15px; line-height: 1.4; }
+        .video-info p { color: var(--primary); font-size: 12px; margin-top: 8px; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-section" onclick="filterVideos('All')">
+            <h1>MANVISSAA</h1>
+        </div>
+        <div class="nav-links">
+            <a onclick="filterVideos('All')" id="link-All" class="active">Home</a>
+            <a onclick="filterVideos('Trending')" id="link-Trending">Trending</a>
+            <a onclick="filterVideos('Education')" id="link-Education">Education</a>
+            <a onclick="filterVideos('Music')" id="link-Music">Music</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <section class="hero-section">
+            <div class="video-container">
+                <iframe id="main-video-player" 
+                        src="https://www.youtube.com/embed/0xlAbN_kCys" 
+                        allowfullscreen>
+                </iframe>
+            </div>
+        </section>
+
+        <section class="content-area">
+            <div class="section-header">
+                <h2 id="grid-title">All Videos</h2>
+            </div>
+            <div class="video-grid" id="video-grid">
+                </div>
+        </section>
+    </div>
+
+    <script>
+        // Video Database with Categories
+        const videoData = [
+            { id: '0xlAbN_kCys', title: 'How to Crack Goldman Sachs | Career Guide', category: 'Education' },
+            { id: 'dQw4w9WgXcQ', title: 'Trending Action: Never Give Up', category: 'Trending' },
+            { id: 'tgbNymZ7vqY', title: 'Learn Web Development in 10 Minutes', category: 'Education' },
+            { id: 'YE7VzlLtp-4', title: 'Lo-Fi Chill Beats for Coding', category: 'Music' },
+            { id: 'ScMzIvxBSi4', title: 'The Beauty of Nature | 4K Cinematic', category: 'Trending' },
+            { id: 'C0DPdy98e4c', title: 'Space Exploration: The Mars Mission', category: 'Education' },
+            { id: 'lTRiuFIWV54', title: 'Top 10 Music Hits 2024', category: 'Music' }
+        ];
+
+        const grid = document.getElementById('video-grid');
+        const player = document.getElementById('main-video-player');
+        const gridTitle = document.getElementById('grid-title');
+
+        // Function to filter and show videos based on category
+        function filterVideos(category) {
+            // Update UI
+            gridTitle.innerText = category === 'All' ? 'All Videos' : category + ' Videos';
+            
+            // Update Active Link State
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+            document.getElementById('link-' + category).classList.add('active');
+
+            // Clear Grid
+            grid.innerHTML = '';
+
+            // Filter logic
+            const filtered = category === 'All' ? videoData : videoData.filter(v => v.category === category);
+
+            filtered.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <img src="https://img.youtube.com/vi/${video.id}/mqdefault.jpg" alt="thumb">
+                    <div class="video-info">
+                        <h4>${video.title}</h4>
+                        <p>${video.category}</p>
+                    </div>
+                `;
+
+                // Change main player video on click
+                card.onclick = () => {
+                    player.src = `https://www.youtube.com/embed/${video.id}?autoplay=1`;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Initialize with all videos
+        filterVideos('All');
+
+    </script>
+</body>
+</html>
